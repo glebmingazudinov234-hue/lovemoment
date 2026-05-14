@@ -1,0 +1,719 @@
+Вот обновлённый код: фотографии небрежно висят на расслабленной, слегка провисающей верёвке, добавлена механика злого кота с секретным видео на весь экран (которое можно менять прямо на сайте), а видео обрамлены в стиль старого видеопроигрывателя.
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Сакура | Фото на верёвке | Старое видео & секретный кот</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 20%, #fff0ea, #ffe3ef);
+            font-family: 'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #4a2e3a;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* объёмный фон сакура */
+        .sakura-3d-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            perspective: 800px;
+        }
+        .petal-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-repeat: repeat;
+            background-size: 70px;
+            opacity: 0.4;
+            animation: floatPetals 28s infinite linear;
+        }
+        .layer1 { background-image: radial-gradient(circle, #ffb7c5 2%, transparent 2.5%); background-size: 45px 45px; animation-duration: 24s; opacity: 0.3; transform: translateZ(-20px) scale(1.2);}
+        .layer2 { background-image: radial-gradient(circle, #ff94ae 1.5%, transparent 2%); background-size: 70px 70px; animation-duration: 38s; opacity: 0.25; transform: translateZ(10px);}
+        .layer3 { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ffa5bb"><path d="M12,2C9,7,4,9,4,14c0,4,4,6,8,6s8-2,8-6C20,9,15,7,12,2z"/></svg>'); background-size: 38px; opacity: 0.2; animation-duration: 45s; transform: translateZ(-40px);}
+        @keyframes floatPetals {
+            0% { background-position: 0 0; }
+            100% { background-position: 300px 400px; }
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
+        
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* шапка */
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .cute-tags {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.6rem;
+        }
+        .cute-tag {
+            background: rgba(255, 245, 245, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 0.2rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #bc6a84;
+        }
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f68faa, #cd738e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            font-size: 0.85rem;
+            background: rgba(255, 235, 240, 0.6);
+            display: inline-block;
+            padding: 0.2rem 1.2rem;
+            border-radius: 50px;
+        }
+
+        /* ГЛАВНАЯ СЕТКА */
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: 2rem;
+        }
+
+        /* ЗОНА С ВЕРЕВКОЙ (РАССЛАБЛЕННАЯ, ПРОВИСАЕТ) */
+        .rope-card {
+            background: rgba(255, 250, 245, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 56px;
+            padding: 1.5rem 1.2rem;
+            box-shadow: 0 20px 35px rgba(150, 70, 90, 0.1);
+            border: 1px solid rgba(255, 210, 200, 0.7);
+        }
+        .rope-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #bf708b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* расслабленная верёвка: провисает дугой */
+        .relaxed-rope {
+            position: relative;
+            width: 100%;
+            height: 45px;
+            margin: 1rem 0 1.2rem 0;
+            background: transparent;
+        }
+        .rope-svg {
+            width: 100%;
+            height: 55px;
+            display: block;
+        }
+        .rope-path {
+            stroke: #d9aabb;
+            stroke-width: 2.5;
+            fill: none;
+            stroke-dasharray: 6 4;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));
+        }
+        .photo-flag-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: -0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .flag-item {
+            width: 130px;
+            background: #fffbf7;
+            border-radius: 20px 20px 18px 18px;
+            padding: 8px 8px 12px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            transform-origin: top center;
+            animation: gentleSway 3s infinite ease-in-out;
+            border: 1px solid #ffe0e8;
+        }
+        @keyframes gentleSway {
+            0% { transform: rotate(0deg) translateY(0px); }
+            45% { transform: rotate(1.5deg) translateY(-2px); }
+            80% { transform: rotate(-1.2deg) translateY(1px); }
+            100% { transform: rotate(0.5deg); }
+        }
+        .flag-item:hover {
+            animation: none;
+            transform: scale(1.02) translateY(-5px);
+        }
+        .flag-preview {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #fce7ef;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            overflow: hidden;
+        }
+        .flag-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .flag-caption {
+            font-size: 0.65rem;
+            text-align: center;
+            margin-top: 7px;
+            font-weight: 500;
+            background: #ffeff4;
+            padding: 3px 6px;
+            border-radius: 40px;
+            color: #a75f7a;
+        }
+        .add-flag-btn {
+            background: #ffe3ed;
+            border: 1px dashed #e6a1b6;
+            border-radius: 50px;
+            padding: 0.5rem;
+            margin-top: 0.6rem;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            color: #b45e7c;
+        }
+        .add-flag-btn:hover { background: #ffd7e4; }
+
+        /* СТАРЫЙ ВИДЕОПЛЕЕР (винтажная рамка) */
+        .video-zone {
+            background: rgba(245, 235, 230, 0.65);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 1.5rem;
+            border: 1px solid #eed1dd;
+        }
+        .video-zone h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #c46f8a;
+        }
+        .video-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+        }
+        /* рамка старого ТВ */
+        .retro-frame {
+            background: #2f211f;
+            border-radius: 28px 28px 24px 24px;
+            padding: 12px 12px 18px 12px;
+            box-shadow: inset 0 0 0 2px #f8cfbc, 0 10px 20px rgba(0,0,0,0.2);
+            border: 1px solid #ac8a7a;
+        }
+        .retro-screen {
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .retro-screen video {
+            width: 100%;
+            display: block;
+            border-radius: 16px;
+            background: #0a0407;
+        }
+        .retro-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 0 4px;
+        }
+        .video-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #dac2b0;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            color: #2f1b12;
+            font-family: monospace;
+        }
+        .retro-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .retro-btn {
+            background: #4d3530;
+            border: none;
+            color: #ffddcc;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: monospace;
+        }
+        .retro-btn:hover {
+            background: #6b4a42;
+        }
+        .add-video-btn {
+            background: #ffdfea;
+            border-radius: 50px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid #e7b7ca;
+        }
+        .delete-vid {
+            background: #cb9aae40;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 40px;
+            padding: 0 6px;
+        }
+
+        /* кот и секретное видео */
+        .cat-corner {
+            margin-top: 1.3rem;
+            background: rgba(255, 245, 240, 0.7);
+            border-radius: 80px;
+            padding: 0.5rem 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .cat-icon {
+            font-size: 2.2rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        /* модальное окно на весь экран (секретное видео) */
+        .fullscreen-video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        .fullscreen-video-box {
+            width: 90%;
+            max-width: 1000px;
+            background: #0a0507;
+            border-radius: 48px;
+            padding: 20px;
+            border: 3px solid #c29a8a;
+            box-shadow: 0 0 40px rgba(255, 140, 150, 0.5);
+        }
+        .fullscreen-video-box video {
+            width: 100%;
+            border-radius: 28px;
+            outline: none;
+        }
+        .close-fs-btn {
+            background: #ffcfdd;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 60px;
+            margin-top: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        .secret-settings {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .secret-input {
+            background: #fff0ea;
+            border: 1px solid #ddb1c1;
+            border-radius: 60px;
+            padding: 5px 12px;
+            width: 260px;
+            font-size: 0.8rem;
+        }
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+        @media (max-width: 850px) {
+            .grid-main { grid-template-columns: 1fr; gap: 1.5rem; }
+            .flag-item { width: 110px; }
+        }
+    </style>
+</head>
+<body>
+<div class="sakura-3d-bg">
+    <div class="petal-layer layer1"></div>
+    <div class="petal-layer layer2"></div>
+    <div class="petal-layer layer3"></div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <div class="cute-tags">
+            <span class="cute-tag">🌸 расслабленная верёвка</span>
+            <span class="cute-tag">🎞️ винтажное видео</span>
+            <span class="cute-tag">🐈‍⬛ кот-секрет</span>
+            <span class="cute-tag">📸 флажки-фото</span>
+        </div>
+        <h1>✿  фоточки на нитях · старый плёнкомагнитофон  ✿</h1>
+        <div class="sub">♡ фотографии свисают, кот выдаст тайну, видео в ретро-рамке ♡</div>
+    </div>
+
+    <div class="grid-main">
+        <!-- Левая часть: верёвка с фото, провисающая -->
+        <div class="rope-card">
+            <div class="rope-title"><span>📸 гирлянда воспоминаний</span></div>
+            <div class="relaxed-rope">
+                <svg class="rope-svg" viewBox="0 0 500 40" preserveAspectRatio="none">
+                    <path class="rope-path" d="M0,15 Q125,38 250,20 Q375,2 500,15" stroke="#d0a1b2" stroke-width="2.8" fill="none" stroke-dasharray="5 3"/>
+                </svg>
+            </div>
+            <div id="flagContainer" class="photo-flag-container"></div>
+            <div class="add-flag-btn" id="addFlagBtn">➕ повесить новое фото / картинку</div>
+            <input type="file" id="flagFileInput" accept="image/jpeg,image/png,image/webp,image/gif">
+            <div class="cat-corner">
+                <div class="cat-icon" id="catButton">🐈‍⬛🤍</div>
+                <div>гладь Тофу ❤️‍🔥 но не слишком много... а то взбесится</div>
+            </div>
+        </div>
+
+        <!-- Правая часть: видео в старом плеере (зациклены без звука) -->
+        <div class="video-zone">
+            <h2>🎥 кинопроектор · плёночный уют</h2>
+            <div class="video-grid" id="videoGrid"></div>
+            <div class="add-flag-btn" id="addNewVideoBtn" style="margin-top: 0.6rem;">📼 добавить видео (файл или ссылка)</div>
+            <input type="file" id="videoFileInput" accept="video/mp4,video/webm, video/ogg">
+        </div>
+    </div>
+    <footer>🌸 верёвка провисает, фото покачиваются, кот хранит тайное видео. нажми на кота 6 раз — увидишь секрет 🌸</footer>
+</div>
+
+<script>
+    // ---------------------- 1. ФОТО-ФЛАЖКИ НА ВЕРЕВКЕ ----------------------
+    let flagsArray = [
+        { type: 'emoji', content: '🌸🎐', label: 'сакура шепчет' },
+        { type: 'emoji', content: '🍰✨', label: 'карамельный сон' },
+        { type: 'emoji', content: '🐈‍⬛🤍', label: 'чёрно-белый кот' }
+    ];
+    const flagContainer = document.getElementById('flagContainer');
+    const flagFileInput = document.getElementById('flagFileInput');
+    const addFlagBtn = document.getElementById('addFlagBtn');
+
+    function renderFlags() {
+        flagContainer.innerHTML = '';
+        if (flagsArray.length === 0) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.style.width = '100%';
+            emptyMsg.style.textAlign = 'center';
+            emptyMsg.style.padding = '1rem';
+            emptyMsg.innerText = '🌸 повесь фото, нажав на кнопку 🌸';
+            emptyMsg.style.color = '#b97c94';
+            flagContainer.appendChild(emptyMsg);
+            return;
+        }
+        flagsArray.forEach((flag, idx) => {
+            const div = document.createElement('div');
+            div.className = 'flag-item';
+            div.style.animationDelay = (idx * 0.15) + 's';
+            const preview = document.createElement('div');
+            preview.className = 'flag-preview';
+            if (flag.type === 'emoji') {
+                preview.innerText = flag.content;
+                preview.style.fontSize = '2rem';
+            } else {
+                const img = document.createElement('img');
+                img.src = flag.content;
+                preview.appendChild(img);
+            }
+            const captionSpan = document.createElement('div');
+            captionSpan.className = 'flag-caption';
+            captionSpan.innerText = flag.label || 'милый миг';
+            div.appendChild(preview);
+            div.appendChild(captionSpan);
+            div.addEventListener('dblclick', () => {
+                if (confirm('снять флажок?')) {
+                    flagsArray.splice(idx, 1);
+                    renderFlags();
+                }
+            });
+            flagContainer.appendChild(div);
+        });
+    }
+    addFlagBtn.addEventListener('click', () => flagFileInput.click());
+    flagFileInput.addEventListener('change', (e) => {
+        if (flagFileInput.files && flagFileInput.files[0]) {
+            const file = flagFileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                let caption = prompt('подпись к фото:', '✨ флажок');
+                if (!caption) caption = '🌸 момент';
+                flagsArray.push({ type: 'image', content: ev.target.result, label: caption.slice(0, 28) });
+                renderFlags();
+            };
+            reader.readAsDataURL(file);
+        }
+        flagFileInput.value = '';
+    });
+    renderFlags();
+
+    // ---------------------- 2. ВИДЕО В СТАРОМ ПЛЕЕРЕ (зациклены, без звука) ----------------------
+    let videosArray = [
+        { src: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", label: "🐾 пушистый друг" }
+    ];
+    const videoGrid = document.getElementById('videoGrid');
+    const addNewVideoBtn = document.getElementById('addNewVideoBtn');
+    const videoFileInput = document.getElementById('videoFileInput');
+
+    function renderVideos() {
+        videoGrid.innerHTML = '';
+        videosArray.forEach((vid, idx) => {
+            const card = document.createElement('div');
+            card.className = 'retro-frame';
+            const screenDiv = document.createElement('div');
+            screenDiv.className = 'retro-screen';
+            const videoElem = document.createElement('video');
+            videoElem.loop = true;
+            videoElem.muted = true;
+            videoElem.autoplay = true;
+            videoElem.playsInline = true;
+            videoElem.src = vid.src;
+            videoElem.addEventListener('click', () => { if (videoElem.paused) videoElem.play(); else videoElem.pause(); });
+            screenDiv.appendChild(videoElem);
+            const controlsDiv = document.createElement('div');
+            controlsDiv.className = 'retro-controls';
+            const labelSpan = document.createElement('span');
+            labelSpan.className = 'video-label';
+            labelSpan.innerText = vid.label;
+            const btnGroup = document.createElement('div');
+            btnGroup.className = 'retro-buttons';
+            const replaceBtn = document.createElement('button');
+            replaceBtn.innerText = '📼 заменить';
+            replaceBtn.className = 'retro-btn';
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerText = '🗑️';
+            deleteBtn.className = 'retro-btn';
+            btnGroup.appendChild(replaceBtn);
+            btnGroup.appendChild(deleteBtn);
+            controlsDiv.appendChild(labelSpan);
+            controlsDiv.appendChild(btnGroup);
+            card.appendChild(screenDiv);
+            card.appendChild(controlsDiv);
+            videoGrid.appendChild(card);
+
+            replaceBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let newUrl = prompt('Введите прямую ссылку на видео (mp4/webm) или отмена — загрузить файл', vid.src);
+                if (newUrl && newUrl.trim() !== '') {
+                    videosArray[idx].src = newUrl.trim();
+                    renderVideos();
+                } else {
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'video/mp4,video/webm';
+                    fileInput.onchange = (ev) => {
+                        const file = ev.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (evt) => {
+                                videosArray[idx].src = evt.target.result;
+                                renderVideos();
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    };
+                    fileInput.click();
+                }
+            });
+            deleteBtn.addEventListener('click', () => {
+                if (confirm('удалить видео?')) {
+                    videosArray.splice(idx, 1);
+                    renderVideos();
+                }
+            });
+            videoElem.play().catch(e => console.log('autoplay muted'));
+        });
+    }
+
+    addNewVideoBtn.addEventListener('click', () => {
+        const choice = confirm('Добавить видео через файл? (OK — файл, Отмена — ссылка)');
+        if (choice) videoFileInput.click();
+        else {
+            const url = prompt('Введите прямую ссылку на видео (.mp4, .webm)');
+            if (url && url.trim()) {
+                let label = prompt('Название видео', '🎞️ старая плёнка');
+                if (!label) label = '✨ эстетика';
+                videosArray.push({ src: url.trim(), label: label.slice(0, 30) });
+                renderVideos();
+            }
+        }
+    });
+    videoFileInput.addEventListener('change', (e) => {
+        if (videoFileInput.files && videoFileInput.files[0]) {
+            const file = videoFileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                let label = prompt('Подпись к видео', '📼 тихий момент');
+                if (!label) label = '🌸 воспоминание';
+                videosArray.push({ src: ev.target.result, label: label.slice(0, 28) });
+                renderVideos();
+            };
+            reader.readAsDataURL(file);
+        }
+        videoFileInput.value = '';
+    });
+    renderVideos();
+
+    // ---------------------- 3. КОТ И СЕКРЕТНОЕ ВИДЕО (злится при 6 нажатиях) ----------------------
+    let clickCount = 0;
+    let secretVideoSrc = "https://storage.googleapis.com/gtv-videos-bucket/sample/WhatCar.mp4";  // видео по умолчанию (можно менять)
+    const catIcon = document.getElementById('catButton');
+
+    function showFullscreenVideo(src) {
+        const overlay = document.createElement('div');
+        overlay.className = 'fullscreen-video-overlay';
+        const box = document.createElement('div');
+        box.className = 'fullscreen-video-box';
+        const video = document.createElement('video');
+        video.src = src;
+        video.controls = true;
+        video.autoplay = true;
+        video.loop = false;
+        video.style.width = '100%';
+        const closeBtn = document.createElement('button');
+        closeBtn.innerText = '✖ закрыть тайну ✖';
+        closeBtn.className = 'close-fs-btn';
+        const settingsDiv = document.createElement('div');
+        settingsDiv.className = 'secret-settings';
+        const urlInput = document.createElement('input');
+        urlInput.type = 'text';
+        urlInput.placeholder = 'Сменить секретное видео (ссылка .mp4)';
+        urlInput.className = 'secret-input';
+        const changeBtn = document.createElement('button');
+        changeBtn.innerText = 'сменить видео';
+        changeBtn.className = 'retro-btn';
+        changeBtn.addEventListener('click', () => {
+            let newUrl = urlInput.value.trim();
+            if (newUrl) {
+                secretVideoSrc = newUrl;
+                alert('Секретное видео обновлено! В следующий раз, когда кот разозлится, будет новое видео.');
+                urlInput.value = '';
+            } else alert('введи корректную ссылку на .mp4');
+        });
+        settingsDiv.appendChild(urlInput);
+        settingsDiv.appendChild(changeBtn);
+        box.appendChild(video);
+        box.appendChild(closeBtn);
+        box.appendChild(settingsDiv);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+        closeBtn.addEventListener('click', () => overlay.remove());
+        video.play().catch(e=>console.log);
+    }
+
+    catIcon.addEventListener('click', () => {
+        clickCount++;
+        if (clickCount >= 6) {
+            clickCount = 0;
+            // кот злится, показываем секретное видео на весь экран
+            showFullscreenVideo(secretVideoSrc);
+            // эффект злости
+            catIcon.style.transform = 'scale(1.2)';
+            catIcon.style.filter = 'drop-shadow(0 0 4px red)';
+            setTimeout(() => {
+                catIcon.style.transform = '';
+                catIcon.style.filter = '';
+            }, 400);
+            const angryMsg = document.createElement('div');
+            angryMsg.innerText = '😾 ТОФУ РАЗЪЯРЁН! СЕКРЕТНОЕ ВИДЕО АКТИВИРОВАНО 😾';
+            angryMsg.style.position = 'fixed';
+            angryMsg.style.bottom = '20px';
+            angryMsg.style.left = '50%';
+            angryMsg.style.transform = 'translateX(-50%)';
+            angryMsg.style.backgroundColor = '#ffa0b5';
+            angryMsg.style.color = '#2d0f18';
+            angryMsg.style.padding = '6px 16px';
+            angryMsg.style.borderRadius = '40px';
+            angryMsg.style.zIndex = '1001';
+            document.body.appendChild(angryMsg);
+            setTimeout(() => angryMsg.remove(), 2000);
+        } else {
+            // мурлыканье
+            const purr = document.createElement('div');
+            purr.innerText = ['🐾 мур...', '🤍 Тофу довольно', '✨ мяу✨', '🍣 ласковый'][clickCount % 4];
+            purr.style.position = 'fixed';
+            purr.style.bottom = '20px';
+            purr.style.right = '20px';
+            purr.style.backgroundColor = '#ffe7ef';
+            purr.style.borderRadius = '30px';
+            purr.style.padding = '4px 12px';
+            purr.style.fontSize = '0.7rem';
+            purr.style.zIndex = '999';
+            document.body.appendChild(purr);
+            setTimeout(() => purr.remove(), 800);
+        }
+    });
+
+    // маленькие стили для удобства
+    const style = document.createElement('style');
+    style.textContent = `
+        .retro-frame video { max-height: 180px; object-fit: cover; }
+        .fullscreen-video-overlay video { max-height: 70vh; }
+        .flag-item { transition: all 0.2s; }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>
+```
